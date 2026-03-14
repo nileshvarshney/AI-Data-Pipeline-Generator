@@ -1,0 +1,14 @@
+{
+  "nodes": [
+    "stg_orders",
+    "fct_orders",
+    "int_orders",
+    "dim_customer"
+  ],
+  "edges": [
+    {
+      "from": "stg_orders",
+      "to": "fct_orders"
+    }
+  ]
+}

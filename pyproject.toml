@@ -1,0 +1,21 @@
+[project]
+name = "ai-data-pipeline-generator"
+version = "0.1.0"
+description = "Monorepo scaffold for AI Data Pipeline Generator"
+requires-python = ">=3.12"
+
+[tool.uv.workspace]
+members = ["apps/api", "apps/worker", "packages/py-shared"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.black]
+line-length = 100
+
+[tool.pytest.ini_options]
+addopts = "-q"

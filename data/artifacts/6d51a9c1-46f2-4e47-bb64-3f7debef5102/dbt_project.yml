@@ -1,0 +1,21 @@
+name: 'aidpg_orders'
+version: '1.0.0'
+config-version: 2
+
+profile: 'default'
+
+model-paths: ['models']
+analysis-paths: ['analysis']
+test-paths: ['tests']
+seed-paths: ['seeds']
+macro-paths: ['macros']
+snapshot-paths: ['snapshots']
+
+models:
+  aidpg_orders:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

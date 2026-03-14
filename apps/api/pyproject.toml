@@ -1,0 +1,50 @@
+[project]
+name = "aidpg-api"
+version = "0.1.0"
+description = "FastAPI control-plane API for AI Data Pipeline Generator"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.13.2",
+  "fastapi>=0.115.0",
+  "python-multipart>=0.0.9",
+  "pyjwt>=2.9.0",
+  "email-validator>=2.2.0",
+  "cryptography>=44.0.0",
+  "openai>=1.54.0",
+  "google-api-python-client>=2.155.0",
+  "google-auth>=2.37.0",
+  "python-json-logger>=2.0.7",
+  "celery>=5.4.0",
+  "redis>=5.2.0",
+  "uvicorn>=0.30.6",
+  "pydantic-settings>=2.4.0",
+  "sqlalchemy>=2.0.35",
+  "psycopg[binary]>=3.2.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.27.2",
+  "mypy>=1.12.0",
+  "pytest>=8.3.0",
+  "ruff>=0.6.5"
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = ["E501"]

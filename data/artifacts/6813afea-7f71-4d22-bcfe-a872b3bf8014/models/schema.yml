@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: fct_orders
+    columns:
+      - name: id
+        tests:
+          - not_null
+  - name: dim_customer
+    columns:
+      - name: id
+        tests:
+          - not_null
+
+# Data quality rules
+# - orders.id unique

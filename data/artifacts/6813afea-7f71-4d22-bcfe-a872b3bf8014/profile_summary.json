@@ -1,0 +1,66 @@
+{
+  "source_tables": [
+    {
+      "schema": "public",
+      "table": "orders",
+      "row_count": 2,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "integer",
+          "is_nullable": false
+        },
+        {
+          "name": "customer_id",
+          "data_type": "integer",
+          "is_nullable": false
+        },
+        {
+          "name": "amount",
+          "data_type": "float",
+          "is_nullable": false
+        }
+      ],
+      "profile": {
+        "row_count": 2,
+        "null_percentages": {
+          "id": 0.0,
+          "customer_id": 0.0,
+          "amount": 0.0
+        },
+        "distinct_counts": {
+          "id": 2,
+          "customer_id": 2,
+          "amount": 2
+        },
+        "sample_rows": [
+          {
+            "id": "1",
+            "customer_id": "10",
+            "amount": "99.0"
+          },
+          {
+            "id": "2",
+            "customer_id": "11",
+            "amount": "20.5"
+          }
+        ],
+        "generated_at": "2026-03-14T21:27:00.356852+00:00"
+      },
+      "candidate_primary_keys": [
+        {
+          "column": "id",
+          "score": 1.0,
+          "reasons": [
+            "column_name_matches_id_pattern",
+            "identifier_compatible_datatype",
+            "distinct_count_matches_row_count",
+            "column_is_non_nullable"
+          ]
+        }
+      ]
+    }
+  ],
+  "quality_rule_count": 1,
+  "target_modeling_approach": "staging + marts"
+}

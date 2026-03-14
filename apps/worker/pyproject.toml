@@ -1,0 +1,23 @@
+[project]
+name = "aidpg-worker"
+version = "0.1.0"
+description = "Worker service scaffold for AI Data Pipeline Generator"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.30.6",
+  "pydantic-settings>=2.4.0",
+  "redis>=5.2.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.6.5"
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["worker*"]

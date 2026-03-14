@@ -1,0 +1,103 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aidpg-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-aidpg}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-aidpg}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: aidpg-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: aidpg-api
+    env_file:
+      - apps/api/.env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/aidpg
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_SEED_ON_STARTUP: ${DEMO_SEED_ON_STARTUP:-true}
+      DEMO_TENANT_NAME: ${DEMO_TENANT_NAME:-Acme Retail Group}
+      DEMO_WORKSPACE_NAME: ${DEMO_WORKSPACE_NAME:-Executive Demo Workspace}
+      DEMO_WORKSPACE_SLUG: ${DEMO_WORKSPACE_SLUG:-executive-demo}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-demo-admin@aidpg.local}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-DemoPass123!}
+      DEMO_ADMIN_NAME: ${DEMO_ADMIN_NAME:-Demo Admin}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health').read()",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: aidpg-worker
+    env_file:
+      - apps/api/.env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/aidpg
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TASK_ALWAYS_EAGER: "false"
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_SEED_ON_STARTUP: ${DEMO_SEED_ON_STARTUP:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    entrypoint: ["uv", "run", "celery", "-A", "app.jobs.celery_app:celery_app", "worker", "--loglevel=INFO"]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: aidpg-web
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      VITE_API_BASE_URL: http://localhost:${API_PORT:-8000}
+      VITE_DEMO_MODE: ${VITE_DEMO_MODE:-false}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+volumes:
+  postgres_data:
